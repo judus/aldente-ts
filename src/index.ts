@@ -19,6 +19,7 @@ import {
 } from "./context.js";
 import { plan, type Step } from "./plan.js";
 import { standardNodes } from "./nodes/index.js";
+export { encode } from "./nodes/json.js";
 import { JsonDocument } from "./nodes/json.js";
 export * from "./context.js";
 export { JsonDocument, standardNodes, builtins };
