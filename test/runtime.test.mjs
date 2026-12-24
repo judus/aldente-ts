@@ -247,7 +247,7 @@ test("review suspends before storage, sidecar contains snapshot, PNG metadata an
         pdf: new PdfDocument(new TextEncoder().encode("%PDF-fixture")),
         image: new PngImage(
           Buffer.from(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+sOZQAAAAASUVORK5CYII=",
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
             "base64",
           ),
         ),
@@ -271,4 +271,79 @@ test("review suspends before storage, sidecar contains snapshot, PNG metadata an
   assert.equal(await files[2].data.text(), "hello");
   doc.root.nodes.at(-1).values.filename = "../bad.txt";
   await assert.rejects(r.run(doc), /relative filename/);
+});
+test("nested iteration scopes return typed lists and reject crossing independent sends", async () => {
+  const doc = graph(
+    {
+      j: ["json_decode", { json: '[["a","b"],[],["🌊"]]' }],
+      outer: "for_each",
+      inner: "for_each",
+      extract: ["json_extract", { pointer: "" }],
+      length: "length",
+      flatten: "flatten",
+      encode: "json_encode",
+      out: "output_text",
+    },
+    [
+      "j.document outer.collection",
+      "outer.send inner.collection",
+      "inner.send extract.document",
+      "extract.text length.text",
+      "length.result inner.return",
+      "inner.results outer.return",
+      "outer.results flatten.collection",
+      "flatten.results encode.value",
+      "encode.json out.text",
+    ],
+  );
+  assert.equal((await events(doc))[0].value, "[1,1,1]");
+  doc.root.cables[1].from = { node: "j", port: "document" };
+  await assert.rejects(runtime.run(doc), /current iteration/);
+});
+test("custom nodes check concrete outputs before downstream effects", async () => {
+  const r = createRuntime({
+    invalid_v1: { schema: builtins.text_v1, execute: () => ({ result: 100 }) },
+  });
+  const seen = [];
+  await assert.rejects(
+    r.run(
+      graph({ source: "invalid", out: "output_text" }, [
+        "source.result out.text",
+      ]),
+      (event) => {
+        seen.push(event);
+      },
+    ),
+    /expected string/,
+  );
+  assert.equal(seen.length, 0);
+});
+test("an error with only an inactive handler is still fatal", async () => {
+  const handler = {
+    schema: {
+      ...builtins.log_error_v1,
+      inputs: [
+        ...builtins.log_error_v1.inputs,
+        { id: "text", label: "Text", signal: "string" },
+      ],
+    },
+    execute: () => {
+      throw Error("handler must be skipped");
+    },
+  };
+  const r = createRuntime({ handler_v1: handler });
+  const doc = graph(
+    {
+      bad: ["raise_error", { message: "unhandled" }, { onError: true }],
+      input: text("yes"),
+      gate: "if_else",
+      handler: "handler",
+    },
+    [
+      "input.result gate.value",
+      "gate.false handler.text",
+      "bad.onError handler.error",
+    ],
+  );
+  await assert.rejects(r.run(doc), /unhandled/);
 });

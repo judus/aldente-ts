@@ -88,16 +88,5 @@ export class PdfDocument {
       throw Error("Invalid PDF");
   }
 }
-export class PngImage {
-  constructor(readonly bytes: Uint8Array) {
-    if (
-      bytes.length < 33 ||
-      ![137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v) ||
-      new DataView(bytes.buffer, bytes.byteOffset, bytes.length).getUint32(
-        bytes.length - 8,
-      ) !== 0x49454e44
-    )
-      throw Error("Invalid PNG");
-  }
-}
+export { PngImage } from "./png.js";
 export type Signals = Record<string, (value: unknown) => boolean>;
