@@ -20,7 +20,7 @@
     "catalog": "node catalog.mjs --write && prettier --write src/catalog.ts"
   },
   "dependencies": {
-    "@maduser/aldente-app": "0.4.0"
+    "@maduser/aldente-app": "0.5.0"
   },
   "devDependencies": {
     "@types/node": "^24",
