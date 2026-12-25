@@ -1,4 +1,4 @@
-import { need } from "@maduser/aldente/graph";
+import { need } from "@maduser/aldente-app/graph";
 import {
   definition,
   find,
@@ -9,8 +9,8 @@ import {
   type Scene,
   type Spec,
   type Values,
-} from "@maduser/aldente/graph";
-import { target, type Endpoint } from "@maduser/aldente/compositions";
+} from "@maduser/aldente-app/graph";
+import { target, type Endpoint } from "@maduser/aldente-app/compositions";
 import type { Ports } from "./context.js";
 
 export type Step = {

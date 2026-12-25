@@ -1,10 +1,10 @@
-import { need } from "@maduser/aldente/graph";
+import { need } from "@maduser/aldente-app/graph";
 import {
   accepts,
   graphEngine,
   type Values,
   type Socket,
-} from "@maduser/aldente/graph";
+} from "@maduser/aldente-app/graph";
 import { builtins } from "./catalog.js";
 import {
   ContractError,

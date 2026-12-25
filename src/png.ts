@@ -1,4 +1,4 @@
-import { crc32 } from "@maduser/aldente/graph";
+import { crc32 } from "@maduser/aldente-app/graph";
 const keyword = new TextEncoder().encode("aldente.workflow\0");
 // Never carry a previous run's recovery snapshot into a new file or graph.
 export class PngImage {

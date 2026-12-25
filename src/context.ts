@@ -1,11 +1,7 @@
-import type { Project, Route, Spec, Values } from "@maduser/aldente/graph";
+import type { Project, Route, Spec, Values } from "@maduser/aldente-app/graph";
 export type Ports = Record<string, unknown>;
-export type Effect =
-  | { kind: "preview"; id: string; value: string | Uint8Array }
-  | { kind: "output" | "log"; id: string; title: string; value: string }
-  | { kind: "file"; id: string; path: string; data: Blob; sidecar?: string }
-  | { kind: "review"; id: string }
-  | { kind: "display"; id: string; value: unknown };
+import type { Effect } from "@maduser/aldente-app/graph";
+export type { Effect } from "@maduser/aldente-app/graph";
 export type Observer = (event: Effect) => void | Promise<void>;
 export interface NodeDefinition {
   schema: Spec;

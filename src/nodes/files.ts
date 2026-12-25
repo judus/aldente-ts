@@ -1,5 +1,5 @@
-import { need } from "@maduser/aldente/graph";
-import { crc32 } from "@maduser/aldente/graph";
+import { need } from "@maduser/aldente-app/graph";
+import { crc32 } from "@maduser/aldente-app/graph";
 import { PdfDocument, PngImage, type ExecutionContext } from "../context.js";
 const utf8 = new TextEncoder();
 export function filename(pattern: string, extension: string, now = new Date()) {

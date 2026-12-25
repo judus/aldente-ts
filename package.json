@@ -1,0 +1,32 @@
+{
+  "name": "@maduser/aldente-ts",
+  "version": "0.4.0",
+  "description": "AlDente TypeScript workflow runtime and standard nodes",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": "github:judus/aldente-ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./context.d.ts": "./dist/context.d.ts"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "check": "prettier --check . && eslint src test catalog.mjs && npm run build && node --test test/*.test.mjs",
+    "check:php": "node catalog.mjs",
+    "catalog": "node catalog.mjs --write && prettier --write src/catalog.ts"
+  },
+  "dependencies": {
+    "@maduser/aldente-app": "git+https://github.com/judus/aldente-app.git#d0f2efee3be885c5b278fb8754d442def50c74b0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "eslint": "^10.17.0",
+    "prettier": "^3.6.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0"
+  }
+}
