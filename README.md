@@ -32,3 +32,7 @@ Use Node 24. Run `npm ci` and `npm run check`. The shared graph and composition 
 - PDF and PNG sockets carry binary objects. JSON Decode represents explicit nulls as part of a JSON document. Use JSON Extract with an empty pointer to read an entire list item as text. JavaScript numbers have different precision from PHP integers. Quote large integer identifiers.
 - The engine limits iterations to 10,000 and node executions to 100,000. The demo worker limits active execution to 15 seconds, excluding review time, and limits output events and payloads.
 - Database Query and AI Request require the private host. PHP classes, filesystem paths, account credentials and Laravel services stay on that host.
+
+## License
+
+[MIT](LICENSE) © 2026 Julien Duseyau
