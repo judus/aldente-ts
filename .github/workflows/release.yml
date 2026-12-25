@@ -1,0 +1,87 @@
+name: Release
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      increment:
+        description: Version increment
+        type: choice
+        options: [patch, minor, major]
+        required: true
+      preview:
+        description: Preview only (uncheck to open a release PR)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'judus/aldente-ts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: prepare-release
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: judus/aldente-app/.github/automation@b0d242c579d7702c9790f38b636819eef13ca9ea
+        with:
+          task: ${{ inputs.increment }}
+          preview: ${{ inputs.preview }}
+
+  check:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      digest: ${{ steps.check.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: judus/aldente-app/.github/automation@b0d242c579d7702c9790f38b636819eef13ca9ea
+        id: check
+        with:
+          task: check
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.event_name == 'push' && steps.check.outputs.version
+        with:
+          name: package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'judus/aldente-ts' && needs.check.outputs.version
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency: publish
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: package
+          path: ${{ runner.temp }}/package
+      - uses: judus/aldente-app/.github/automation@b0d242c579d7702c9790f38b636819eef13ca9ea
+        with:
+          task: publish
+          version: ${{ needs.check.outputs.version }}
+          digest: ${{ needs.check.outputs.digest }}
